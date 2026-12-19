@@ -1,0 +1,60 @@
+name: vyshmarket
+
+services:
+  gateway:
+    build: ./ApiGateway
+    ports:
+      - "5059:8080"
+    environment:
+      Services__OrderService: http://orders:8080
+      Services__PaymentsService: http://payments:8080
+    depends_on:
+      - orders
+      - payments
+
+  orders:
+    build: ./OrderService
+    environment:
+      ConnectionStrings__Orders: Data Source=/data/orders.db
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__User: market
+      RabbitMQ__Password: market
+    volumes:
+      - orders-data:/data
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  payments:
+    build: ./PaymentsService
+    environment:
+      ConnectionStrings__Payments: Data Source=/data/payments.db
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__User: market
+      RabbitMQ__Password: market
+    volumes:
+      - payments-data:/data
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    hostname: rabbitmq
+    ports:
+      - "127.0.0.1:15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: market
+      RABBITMQ_DEFAULT_PASS: market
+    volumes:
+      - rabbit-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  orders-data:
+  payments-data:
+  rabbit-data:

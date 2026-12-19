@@ -1,0 +1,13 @@
+@gateway = http://localhost:5059
+@user = 1
+
+POST {{gateway}}/accounts?user_id={{user}}
+
+###
+POST {{gateway}}/accounts/topup?user_id={{user}}
+Content-Type: application/json
+
+{ "amount": 1000 }
+
+###
+GET {{gateway}}/accounts/balance?user_id={{user}}

@@ -1,0 +1,17 @@
+@gateway = http://localhost:5059
+@user = 1
+
+# @name createOrder
+POST {{gateway}}/orders?user_id={{user}}
+Content-Type: application/json
+
+{
+  "amount": 450.50,
+  "description": "Кружка"
+}
+
+###
+GET {{gateway}}/orders?user_id={{user}}
+
+###
+GET {{gateway}}/orders/{{createOrder.response.body.$.id}}?user_id={{user}}

@@ -1,0 +1,96 @@
+openapi: 3.0.3
+info:
+  title: ВышМаркет
+  version: "1.0"
+paths:
+  /accounts:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    post:
+      tags: [Счета]
+      summary: Создать счёт
+      responses:
+        '201': { description: Счёт создан }
+        '409': { description: Счёт уже существует }
+  /accounts/topup:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    post:
+      tags: [Счета]
+      summary: Пополнить счёт
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount]
+              properties:
+                amount:
+                  $ref: '#/components/schemas/Amount'
+            example: { amount: 1000 }
+      responses:
+        '200': { description: Обновлённый баланс }
+        '400': { description: Некорректная сумма }
+        '404': { description: Счёт не найден }
+  /accounts/balance:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    get:
+      tags: [Счета]
+      summary: Посмотреть баланс
+      responses:
+        '200': { description: Текущий баланс }
+        '404': { description: Счёт не найден }
+  /orders:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    post:
+      tags: [Заказы]
+      summary: Создать заказ
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount]
+              properties:
+                amount:
+                  $ref: '#/components/schemas/Amount'
+                description:
+                  type: string
+            example: { amount: 450.50, description: Кружка }
+      responses:
+        '201': { description: Заказ создан. Оплата выполняется асинхронно. }
+        '400': { description: Некорректная сумма }
+    get:
+      tags: [Заказы]
+      summary: Получить список заказов
+      responses:
+        '200': { description: Заказы пользователя }
+  /orders/{id}:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Заказы]
+      summary: Проверить статус заказа
+      responses:
+        '200': { description: "Статус заказа — NEW, FINISHED или CANCELLED" }
+        '404': { description: Заказ не найден }
+components:
+  parameters:
+    UserId:
+      name: user_id
+      in: query
+      required: true
+      schema: { type: string, default: "1" }
+  schemas:
+    Amount:
+      type: number
+      minimum: 0.01
+      multipleOf: 0.01

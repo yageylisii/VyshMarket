@@ -1,0 +1,16 @@
+@ApiGateway_HostAddress = http://localhost:5059
+
+GET {{ApiGateway_HostAddress}}/orders?user_id=1
+Accept: application/json
+
+###
+
+GET {{ApiGateway_HostAddress}}/orders/1?user_id=1
+Accept: application/json
+
+###
+
+GET {{ApiGateway_HostAddress}}/accounts/balance?user_id=1
+Accept: application/json
+
+###

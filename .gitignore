@@ -1,0 +1,11 @@
+bin/
+obj/
+TestResults/
+.DS_Store
+/.local/
+/Library/
+.vs/
+.idea/
+*.db
+*.db-*
+.env
